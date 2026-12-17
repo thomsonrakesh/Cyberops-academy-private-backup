@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CyberOps: The Hacker Academy</title>
+<meta name="theme-color" content="#0c1b20">
+<meta name="description" content="Learn cyber security by playing: from strong passwords and spotting scams to Linux, web attacks and vulnerability hunting.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CyberOps">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Space Grotesk";font-weight:400;font-display:swap;src:url(fonts/space-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(fonts/space-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2")}
+</style>
+<style>
+/* VOICE: a night-shift security operations room, calm but alive.
+   IDEA: the academy is a network you breach node by node: a live campus map.
+   PICTURE: an SVG network map of three tiers; nodes light up as you clear them.
+   COLOUR and TYPE: deep petrol ground, coral for targets, mint for captured; Space Grotesk + IBM Plex Mono.
+   LAYOUT: HUD strip, map, mission console (tasks + terminal), then toolkit and endless lab. */
+:root{color-scheme:dark;--bg:#0c1b20;--pan:#12262c;--pan2:#173037;--line:#24454d;--ink:#e7f2f1;--mute:#93b3b2;--acc:#ff6b4a;--ok:#5fe0b6;--warn:#ffcf5c;--term:#071216}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+button,input{font:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--mute)}.btn.go{background:var(--acc);border-color:var(--acc);color:#1b0b06;font-weight:700}
+.btn:focus-visible,input:focus-visible,.line:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+input.in{min-height:44px;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--term);color:var(--ink);width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:var(--pan)}
+.brand h1{font-size:clamp(26px,3.4vw,40px);font-weight:700}
+.brand p{margin:6px 0 0;color:var(--mute);max-width:56ch}
+.hud{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.badge{width:58px;height:66px;flex:none}
+.hud b{display:block;font-size:20px}.hud small{color:var(--mute);font-size:13px}
+.bar{width:min(260px,60vw);height:10px;border-radius:9px;background:var(--term);border:1px solid var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--warn));transition:width .6s}
+.stats{display:flex;gap:18px;font-size:13px;color:var(--mute)}.stats span b{color:var(--ink);font-size:16px;display:inline}
+</style>
+<header class="band">
+  <div class="brand">
+    <h1>CyberOps: The Hacker Academy</h1>
+    <p>A five-tier journey from your first strong password and spotting scams, all the way to Linux, networking, web attacks and real vulnerability hunting. Built for kids, beginners and future ethical hackers.</p>
+  </div>
+  <div class="hud">
+    <svg class="badge" viewBox="0 0 58 66" aria-hidden="true"><path d="M29 2 54 12v20c0 16-11 27-25 32C15 59 4 48 4 32V12z" fill="#173037" stroke="#ff6b4a" stroke-width="2.5"/><path d="M29 9 47 16v16c0 11-8 20-18 24-10-4-18-13-18-24V16z" fill="#0c1b20"/><text id="lvl" x="29" y="41" text-anchor="middle" fill="#e7f2f1" font-size="20" font-weight="700" font-family="Space Grotesk,system-ui,sans-serif">1</text></svg>
+    <div><small>Rank</small><b id="rank">Script kiddie</b><div class="bar"><i id="xpbar"></i></div><small id="xptxt">0 XP</small></div>
+    <button class="btn go" id="install" hidden>Install app</button>
+    <div class="stats"><span><b id="sM">0</b> missions</span><span><b id="sF">0</b> codes found</span><span><b id="sT">1</b> tools</span></div>
+  </div>
+</header>
+
+<style>
+.mapband{background:radial-gradient(120% 90% at 50% 0%,#14333b 0%,var(--bg) 70%)}
+.maphead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.maphead h2{font-size:clamp(22px,2.6vw,30px)}.maphead p{margin:0;color:var(--mute);font-size:14px}
+.fig{position:relative;height:400px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.node{cursor:pointer}.node:focus{outline:none}.node:focus-visible circle.ring,.node:focus-visible polygon.ring{stroke:var(--warn);stroke-width:4}
+.pulse{animation:pulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+.live{stroke-dasharray:6 8;animation:flow 1s linear infinite}@keyframes flow{to{stroke-dashoffset:-14}}
+</style>
+<section class="band mapband" aria-label="Academy network map">
+  <div class="wrap">
+    <div class="maphead"><h2>Training network</h2><div class="row" style="align-items:center"><p>Coral nodes are open. Clear both missions in a tier to unlock its trial.</p><button class="btn" id="skip">Know the basics? Skip to Recruit</button></div></div>
+    <div class="fig" id="mapfig"><svg id="map" role="img" aria-label="Map of missions and trials"></svg></div>
+  </div>
+</section>
+
+<style>
+#panel{background:var(--pan);border-block:1px solid var(--line)}
+.mhead{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.mhead h2{font-size:clamp(26px,3vw,36px)}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;background:var(--pan2);border:1px solid var(--line);color:var(--mute);margin-right:6px}
+.tag.t{color:var(--acc);border-color:var(--acc)}
+.brief{color:var(--mute);max-width:70ch;margin:8px 0 20px}
+.cols{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.cols.term2{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+@media(max-width:900px){.cols.term2{grid-template-columns:minmax(0,1fr)}}
+.task{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.task.done{border-color:#2d6b5a;background:#0f2622}
+.task h3{font-size:16px;font-weight:500;display:flex;gap:10px;align-items:start;line-height:1.4}
+.num{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--pan2);border:1px solid var(--line)}
+.done .num{background:var(--ok);color:#06231a;border-color:var(--ok)}
+.ctl{margin:12px 0 0 36px;display:grid;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row .in{flex:1 1 180px;width:auto}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.opts .btn{text-align:left;padding:10px 14px;height:auto}
+.msg{font-size:14px;min-height:1px}.msg.bad{color:var(--acc)}.msg.good{color:var(--ok)}
+.hint{font-size:14px;color:var(--warn);border-left:2px solid var(--warn);padding-left:10px}
+.hbtn{background:none;border:0;color:var(--warn);cursor:pointer;font-size:14px;min-height:36px;padding:0;justify-self:start}
+.note{font-size:14px;color:var(--mute)}
+.code{background:var(--term);border:1px solid var(--line);border-radius:10px;padding:6px 0;font:14px/1.5 "IBM Plex Mono",monospace;overflow-x:auto}
+.line{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:3px 12px;white-space:pre;cursor:pointer;font:inherit;min-height:32px}
+.line:hover{background:var(--pan2)}.line .ln{color:var(--mute);margin-right:12px}
+.line.badl{background:#3a1710}
+.sql{font:13px/1.5 "IBM Plex Mono",monospace;background:var(--term);padding:10px 12px;border-radius:10px;overflow-wrap:anywhere;color:var(--mute)}
+.sql b{color:var(--acc);font-weight:600}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.learn{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));margin:0 0 22px}
+.lc{background:var(--pan2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.lc h3{font-size:16px;margin-bottom:6px;color:var(--warn)}.lc p{margin:0;font-size:15px}
+.si{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0}
+.si>span:first-child{flex:1 1 220px}.si .row .btn{min-height:40px;padding:0 12px}
+.si.ok>span:first-child{color:var(--mute)}.si .lab{color:var(--ok);font-size:14px;font-weight:700}
+.mail{background:#f3f7f6;color:#14262b;border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.7}
+.mail .hd{border-bottom:1px solid #cfdcd9;padding-bottom:8px;margin-bottom:8px;font-size:14px}
+.spot{background:none;border:0;padding:1px 3px;font:inherit;color:inherit;cursor:pointer;border-radius:4px;text-align:left}
+.spot:hover{background:#ffe3da}.spot.f{background:#ffcbbb;box-shadow:inset 0 -2px #ff6b4a}.spot.n{background:#dbe7e4}
+.spot.cta{background:#2f6fde;color:#fff;padding:6px 14px;border-radius:8px;margin:4px 0}.spot.cta.f{background:#c2412a}
+.meter{height:10px;border-radius:9px;background:var(--term);border:1px solid var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;transition:width .3s}
+.checks{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}.checks .y{color:var(--ok)}
+.btn:disabled{opacity:.45;cursor:default}
+</style>
+<style>
+.term{background:var(--term);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;height:min(560px,75vh);position:sticky;top:12px}
+.tbar{display:flex;gap:7px;align-items:center;padding:10px 14px;background:#0e2328;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.tbar i{width:11px;height:11px;border-radius:50%;background:#3b5a60}.tbar i:first-child{background:var(--acc)}
+.tbar span{margin-left:8px}
+.tout{flex:1;overflow:auto;padding:12px 14px;font:14px/1.5 "IBM Plex Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.tout .p{color:var(--ok)}.tout .e{color:var(--acc)}.tout .s{color:var(--warn)}
+.tin{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 12px;font:14px "IBM Plex Mono",monospace}
+.tin label{color:var(--ok);white-space:nowrap}
+.tin input{flex:1;background:none;border:0;color:var(--ink);font:16px "IBM Plex Mono",monospace;min-height:40px;outline:none}
+</style>
+<section id="panel" class="band" aria-live="polite"><div class="wrap" id="pwrap"></div></section>
+
+<style>
+.lower{display:grid;gap:28px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+@media(max-width:900px){.lower{grid-template-columns:minmax(0,1fr)}}
+.lower h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:6px}.lower>div>p{color:var(--mute);margin:0 0 16px}
+.tools{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}
+.tool{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--pan)}
+.tool svg{width:36px;height:36px;display:block;margin-bottom:6px}
+.tool b{display:block;font-size:15px}.tool small{color:var(--mute);font-size:13px;line-height:1.35;display:block}
+.tool.lock{opacity:.45}.tool.lock b::after{content:" · locked";font-weight:400;color:var(--mute);font-size:13px}
+.lab{border:1px solid var(--line);border-radius:16px;background:var(--pan);padding:18px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.seg .btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.lq{font:15px/1.5 "IBM Plex Mono",monospace;background:var(--term);border-radius:10px;padding:14px;margin-bottom:10px;overflow-wrap:anywhere;min-height:56px}
+footer{color:var(--mute);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line)}
+</style>
+<section class="band"><div class="wrap lower">
+  <div><h2>Your toolkit</h2><p>Clearing each tier's trial unlocks new tools in your terminal.</p><div class="tools" id="tools"></div></div>
+  <div><h2>Endless lab</h2><p>Freshly generated challenges for practice and bonus XP. Hints are generated with each puzzle.</p>
+    <div class="lab">
+      <div class="seg" id="seg"></div>
+      <div class="lq" id="lq">Pick a difficulty and generate a challenge.</div>
+      <div id="lctl"></div>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band"><span>Simulated environments only. Practise these skills on systems you own or are authorised to test.</span><button class="btn" id="reset">Reset progress</button></footer>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(4,12,14,.78);display:none;place-items:center;z-index:20;padding:16px}
+.modal.on{display:grid}
+.mbox{position:relative;background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:28px;max-width:440px;width:100%;text-align:center;overflow:hidden}
+.mbox canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mbox h2{font-size:30px;margin:10px 0 6px}.mbox p{color:var(--mute);margin:0 0 18px}
+.mbox .xp{font:700 44px "Space Grotesk";color:var(--warn)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--pan2);border:1px solid var(--line);padding:10px 18px;border-radius:99px;z-index:30;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox"><canvas id="fx"></canvas>
+  <svg width="90" height="100" viewBox="0 0 58 66" aria-hidden="true"><path d="M29 2 54 12v20c0 16-11 27-25 32C15 59 4 48 4 32V12z" fill="#0f2622" stroke="#5fe0b6" stroke-width="2.5"/><path d="m18 33 8 8 15-17" fill="none" stroke="#5fe0b6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h2 id="mt"></h2><div class="xp" id="mx"></div><p id="ms"></p>
+  <div class="row" style="justify-content:center"><button class="btn" id="mclose">Back to map</button><button class="btn go" id="mnext">Next node</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rot13=s=>s.replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+13)%26+b)});
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const flagOk=(v,a)=>{const n=x=>String(x).trim().replace(/^flag\s*/i,'').replace(/^\{|\}$/g,'').trim().toLowerCase();return !!n(v)&&n(v)===n(a)};
+const shufQ=q=>{if(q.t!=='choice')return q;const right=q.o[q.a];const o=shuffle(q.o.slice());return {...q,o,a:o.indexOf(right)}};
+
+const TIERS=[{n:'Cadet',d:'Kids',x:5,b:40},{n:'Explorer',d:'Beginner',x:8,b:60},{n:'Recruit',d:'Easy',x:10,b:60},{n:'Operator',d:'Medium',x:20,b:120},{n:'Elite',d:'Hard',x:30,b:200}];
+const RANKS=['Script kiddie','Recruit','Analyst','Operator','Pentester','Red teamer','Elite hacker'];
+const B64FLAG='FLAG{base64_is_not_encryption}';
+
+const M={
+k1:{tier:0,name:'Password power',dom:'Online safety',
+ brief:"Every account you have is protected by a password. Learn what makes one strong, build your own practice passphrase, and keep your accounts locked tight.",
+ learn:[['What is a password?','A secret key for your accounts. Anyone who knows it can pretend to be you.'],['Long beats tricky','Three or four random words, like PurpleTigerJumpsRiver, are long, strong and easy to remember.'],['One account, one password','If one site leaks your password, a reused one unlocks all your other accounts too.']],
+ tasks:[
+  {t:'choice',q:'Which password is the strongest?',o:['PurpleTiger!Jumps7River','password123','Max2015','qwerty'],a:0,h:['Longer is stronger.','Look for random words plus a number and a symbol.']},
+  {t:'pwd',q:'Build a strong practice passphrase. Tick every box on the meter.',h:['Join three or four random words, then add a number and a symbol.','Example shape: Word Word Word + 7 + !']},
+  {t:'choice',q:'Who can you share your password with?',o:['A parent or guardian who helps you','Your best friend','A friendly player in a game chat','Anyone who asks nicely'],a:0,h:['Only a trusted adult who looks after you.']},
+  {t:'choice',q:'What is two-factor authentication (2FA)?',o:['A second check, like a code on your phone, after your password','Typing your password twice','Having two accounts','A stronger keyboard'],a:0,h:['Two different things prove it is you.']},
+  {t:'sort',q:'Safe or risky? Sort each habit.',labels:['Safe','Risky'],items:[['Using the same password for every game',1],['Using a password manager app',0],['Sticking your password on the screen with a note',1],['Turning on 2FA',0]],h:['Would this make it easier for someone else to get in?']}]},
+k2:{tier:0,name:'Spot the scam',dom:'Phishing',
+ brief:"Scammers send fake messages that look real, hoping you will click, pay, or share a secret. Train your eyes to spot their tricks.",
+ learn:[['What is phishing?','A fake message pretending to be someone you trust, made to trick you into clicking, paying or sharing secrets.'],['Red flags','Rushing you, prizes that are too good to be true, odd sender addresses, links that go somewhere strange, and requests for passwords.'],['When in doubt','Do not click. Ask a trusted adult, or open the real app or website yourself.']],
+ tasks:[
+  {t:'phish',q:'This email arrived. Tap each part that looks suspicious. Find at least 4 red flags.',need:4,
+   hd:[['From: '],['GameZone Support <support@gamez0ne-prizes.co>',"The sender address is fake. 'gamez0ne' uses a zero, and the domain is not the game's real one."],['\n'],['Subject: '],['YOU WON 10,000 FREE COINS!!!','Too good to be true, and written in shouting capitals.']],
+   body:[['Hi player,',null],['\n'],["You have been specially picked as today's winner. ",null],['Claim your coins in the next 30 minutes or they disappear forever!',"It rushes you so you don't stop and think."],['\n'],['Claim now: gamez0ne-login.xyz','The link goes to a strange website, not the real game.','cta'],['\n'],['Just reply with your username and password to receive them.','Real companies never ask for your password in a message.'],['\n'],['Thanks, the GameZone team',null]],
+   h:['Check who sent it, closely.','Look at what it asks you to do, and how fast.']},
+  {t:'choice',q:"A message says: 'Your account will be deleted in 1 hour! Click here.' What should you do?",o:['Do not click. Open the app or website yourself to check','Click quickly before it is deleted','Reply with your password','Forward it to all your friends'],a:0,h:['Rushing you is a classic trick.']},
+  {t:'choice',q:'Which web address is the real login page for Bright Bank (brightbank.com)?',o:['https://brightbank.com/login','https://brightbank.com.secure-login.xyz','http://br1ghtbank.com/login','https://brightbank-login.net'],a:0,h:['Read the part just before the first single slash.','Watch out for swapped letters and extra words.']},
+  {t:'sort',q:'Safe or scam? Sort each message.',labels:['Safe','Scam'],items:[["A text from an unknown number: 'You won a phone! Pay a small delivery fee'",1],['Your teacher posts a homework reminder in the school app',0],['A pop-up says your computer has 5 viruses and to call a number',1],["A friend's account suddenly sends 'is this you in this video??' with a link",1]],h:['Surprise prizes, scary pop-ups and odd links from friends are common tricks.']},
+  {t:'choice',q:'Oops, you clicked a bad link. What should you do first?',o:['Tell a trusted adult right away','Hide it and hope nothing happens','Click more links to fix it','Delete all your apps'],a:0,h:['Getting help fast limits the damage.']}]},
+n1:{tier:1,name:'Security foundations',dom:'Concepts',
+ brief:'Every security job starts with the same building blocks. Learn the language professionals use to talk about protecting things.',
+ learn:[['The CIA triad','Confidentiality keeps secrets secret. Integrity stops tampering. Availability keeps things working.'],['Threat, vulnerability, risk','A vulnerability is a weakness. A threat is who or what could use it. Risk is how likely and how bad that would be.'],['Defence in depth','Stack protections, like locks, alarms and cameras, so one failure is not the end.']],
+ tasks:[
+  {t:'choice',q:"Ransomware stops a hospital's doctors opening patient files. Which part of the CIA triad is hit hardest?",o:['Availability','Confidentiality','Integrity','None of them'],a:0,h:['The files still exist and are not leaked. Can anyone use them?']},
+  {t:'choice',q:'An attacker changes the amount on an online payment. Which part of CIA is broken?',o:['Integrity','Availability','Confidentiality','Authentication'],a:0,h:['The data was altered.']},
+  {t:'sort',q:'Threat, vulnerability or risk? Sort each one.',labels:['Threat','Vulnerability','Risk'],items:[['A web server missing last month’s security update',1],['A criminal group scanning the internet for targets',0],['The chance customer data is stolen, and what it would cost',2],['A weak admin password',1]],h:['Weakness = vulnerability. Attacker = threat. Likelihood × impact = risk.']},
+  {t:'choice',q:'Authentication checks who you are. Authorisation checks…',o:['What you are allowed to do','Where you are','When you logged in','Which device you use'],a:0,h:['Think of permissions.']},
+  {t:'choice',q:'Which is an example of defence in depth?',o:['Firewall + strong passwords + 2FA + backups','One very expensive antivirus','Hiding the server address','Changing the password every day'],a:0,h:['Several layers, not one big wall.']}]},
+n2:{tier:1,name:'Malware zoo',dom:'Malware',
+ brief:'Meet the creatures that infect computers. Know how each one spreads and what stops it.',
+ learn:[['Virus vs worm','A virus needs you to open an infected file. A worm spreads by itself across networks.'],['Trojan','Looks like something useful, like a free game cheat, but hides something harmful.'],['Ransomware and spyware','Ransomware locks files for money. Spyware secretly watches you. Updates and backups are the cure.']],
+ tasks:[
+  {t:'sort',q:'Name each creature in the zoo.',labels:['Virus','Worm','Trojan','Ransomware','Spyware'],wrong:'Not that one. Re-read the cards at the top.',items:[['Spreads by itself from computer to computer over the network',1],["A free 'game cheat' that secretly opens a back door",2],['Encrypts your photos and demands payment',3],['Secretly records what you type and the sites you visit',4],['Attaches to a document and runs when you open it',0]],h:['Does it spread alone, hide inside something useful, lock files, or spy?']},
+  {t:'choice',q:'Best protection against losing files to ransomware?',o:['Regular backups kept offline','Paying the ransom quickly','Renaming your files','A bigger hard drive'],a:0,h:['If you have a clean copy, the lock does not matter.']},
+  {t:'choice',q:'What does a firewall do?',o:['Filters network traffic using rules','Removes viruses from files','Speeds up the internet','Encrypts your hard drive'],a:0,h:['Think of a security guard at the door checking who goes in and out.']},
+  {t:'choice',q:'Social engineering means attacking…',o:['People, by tricking them','Hardware, with tools','Code, with bugs','Wi-Fi, with antennas'],a:0,h:['Phishing is one kind.']},
+  {t:'choice',q:"You find a USB stick in the car park labelled 'Salaries 2026'. You…",o:['Hand it to IT or security without plugging it in','Plug it in to find the owner','Plug it into a spare laptop','Keep it'],a:0,h:['Attackers drop infected USB sticks on purpose, hoping someone is curious.']}]},
+m1:{tier:2,name:'Linux basics',dom:'Linux',user:'recruit',home:'/home/recruit',
+ brief:'You have a shell on a training box. Get your bearings, find what someone tried to hide, and read the logs like an analyst.',
+ fs:{d:{'/':['home','etc','var'],'/home':['recruit'],'/home/recruit':['notes.txt','.secret_note','logs'],'/home/recruit/logs':['auth.log'],'/etc':['passwd','hosts'],'/var':['log'],'/var/log':['syslog']},
+  f:{'/home/recruit/notes.txt':'Welcome, recruit.\nNot everything in this folder is visible. Hidden files start with a dot.',
+   '/home/recruit/.secret_note':'You found it.\nFLAG{hidden_in_plain_sight}',
+   '/home/recruit/logs/auth.log':'Dec 05 02:11:09 sshd: Failed password for root from 203.0.113.42\nDec 05 02:11:12 sshd: Failed password for root from 203.0.113.42\nDec 05 02:11:15 sshd: Failed password for admin from 203.0.113.42\nDec 05 08:30:01 sshd: Accepted publickey for recruit from 10.0.0.12\nDec 05 02:11:19 sshd: Failed password for admin from 203.0.113.42',
+   '/etc/passwd':'root:x:0:0:root:/root:/bin/bash\nrecruit:x:1000:1000::/home/recruit:/bin/bash',
+   '/etc/hosts':'127.0.0.1 localhost\n10.0.0.5 web-staging','/var/log/syslog':'kernel: system boot complete'}},
+ tasks:[
+  {t:'cmd',q:'Identify yourself: run whoami in the terminal.',m:/^whoami$/,h:['Type whoami and press Enter.']},
+  {t:'cmd',q:'Print your working directory.',m:/^pwd$/,h:['The command stands for "print working directory".']},
+  {t:'flag',q:'A hidden file sits in your home directory. Open it, copy the secret code inside (the line starting FLAG{) and paste it here.',a:'FLAG{hidden_in_plain_sight}',h:['ls -a shows files that begin with a dot.','cat .secret_note']},
+  {t:'text',q:'Someone is brute-forcing SSH. Which IP address is it? (check logs/auth.log)',a:['203.0.113.42'],h:['grep Failed logs/auth.log','Look for the address that repeats on every failed line.']},
+  {t:'choice',q:'chmod 600 secret.key gives…',o:['Owner read and write only','Everyone read and write','Owner execute only','Group read only'],a:0,h:['6 = read (4) + write (2). The two zeros are group and others.']}]},
+m2:{tier:2,name:'Network fundamentals',dom:'Networking',
+ brief:'Before you can attack or defend a network you need to speak its language: ports, protocols and subnets.',
+ tasks:[
+  {t:'text',q:'What is the default port for SSH?',a:['22'],h:['It sits between FTP (21) and Telnet (23).']},
+  {t:'choice',q:'Which protocol is connectionless?',o:['UDP','TCP','HTTPS','SSH'],a:0,h:['No handshake, no guarantee of delivery. Used by DNS and video streams.']},
+  {t:'text',q:'How many usable hosts are in 192.168.10.0/24?',a:['254'],h:['A /24 has 2^8 = 256 addresses.','Subtract the network and broadcast addresses.']},
+  {t:'choice',q:'A router mainly works at which OSI layer?',o:['Layer 3, Network','Layer 2, Data link','Layer 4, Transport','Layer 7, Application'],a:0,h:['Routers forward packets using IP addresses.']},
+  {t:'text',q:'Which port does DNS normally use?',a:['53'],h:['It is a prime number between 50 and 60.']}]},
+m3:{tier:3,name:'Recon and scanning',dom:'Networking',user:'operator',home:'/home/operator',
+ brief:'Authorised engagement: map the staging web server, spot outdated software, and follow what it leaks.',
+ fs:{d:{'/':['home'],'/home':['operator'],'/home/operator':['targets.txt','scope.txt']},
+  f:{'/home/operator/targets.txt':'10.0.0.5    web-staging','/home/operator/scope.txt':'In scope: 10.0.0.5 only. Written authorisation on file (ticket SEC-2291).'}},
+ net:{nmap:{'10.0.0.5':'Starting Nmap scan for 10.0.0.5\nPORT     STATE    SERVICE  VERSION\n21/tcp   open     ftp      vsftpd 3.0.5\n22/tcp   open     ssh      OpenSSH 8.9p1\n80/tcp   open     http     Apache httpd 2.4.49\n3306/tcp filtered mysql\nNmap done: 1 IP address (1 host up)'},
+  curl:{'10.0.0.5':'<h1>Staging</h1><!-- todo: remove old backups -->','10.0.0.5/robots.txt':'User-agent: *\nDisallow: /backup-2026/','10.0.0.5/backup-2026':'Index of /backup-2026\n  db_creds.txt','10.0.0.5/backup-2026/db_creds.txt':'db_user=staging\n# FLAG{robots_are_not_security}'}},
+ tasks:[
+  {t:'cmd',q:'Read targets.txt to find the target address.',m:/^cat\s+targets\.txt$/,h:['cat targets.txt']},
+  {t:'cmd',q:'Scan the target with nmap.',m:/^nmap\s+(-\S+\s+)*10\.0\.0\.5$/,h:['nmap 10.0.0.5']},
+  {t:'text',q:'Which Apache version is exposed? (it has a known path traversal CVE)',a:['2.4.49','apache 2.4.49','apache httpd 2.4.49'],h:['Look at the VERSION column for port 80.']},
+  {t:'flag',q:'robots.txt leaks a hidden path. Follow it with curl, then paste the secret code you find there.',a:'FLAG{robots_are_not_security}',h:['curl http://10.0.0.5/robots.txt','Then curl the disallowed folder, and the file inside it.']},
+  {t:'choice',q:'Before scanning any real system you must…',o:['Have written authorisation','Use a VPN','Scan at night','Disable logging'],a:0,h:['Check scope.txt.']}]},
+m4:{tier:3,name:'Web security',dom:'Web',
+ brief:'The staging app builds SQL queries by gluing strings together. Break in, then explain how to fix it.',
+ tasks:[
+  {t:'login',q:'Bypass the login. The server runs the query shown below with your input pasted in.',a:'FLAG{always_parameterize}',h:['A single quote closes the string early.',"Try a username like:  ' OR '1'='1"]},
+  {t:'choice',q:'A comment containing <script> runs in every visitor\'s browser. This is…',o:['Stored XSS','CSRF','SSRF','IDOR'],a:0,h:['The payload is saved on the server, then served to others.']},
+  {t:'choice',q:'The best fix for SQL injection is…',o:['Parameterised queries','Hiding error messages','Blocking the word OR','Client-side validation'],a:0,h:['Keep data and code separate.']},
+  {t:'text',q:'Changing /invoice?id=1041 to id=1042 shows another customer\'s invoice. Name this flaw (acronym).',a:['idor'],h:['Insecure Direct Object Reference.']},
+  {t:'choice',q:'Which cookie flag stops JavaScript reading a session cookie?',o:['HttpOnly','Secure','SameSite=Lax','Path=/'],a:0,h:['The cookie should be for HTTP only.']}]},
+m5:{tier:4,name:'Crypto and hashes',dom:'Cryptography',user:'elite',home:'/home/elite',
+ brief:'You intercepted traffic from a rogue insider. Decode it, crack what they hashed, and learn why encoding is not encryption.',
+ fs:{d:{'/':['home'],'/home':['elite'],'/home/elite':['intercept.txt','note.txt','hashes.txt']},
+  f:{'/home/elite/intercept.txt':btoa(B64FLAG),'/home/elite/note.txt':rot13('meet at the server room'),'/home/elite/hashes.txt':'admin:5f4dcc3b5aa765d61d8327deb882cf99'}},
+ tasks:[
+  {t:'flag',q:'intercept.txt holds an encoded message. Decode it, then paste the secret code it reveals.',a:B64FLAG,h:['Ends in = or uses A-Z a-z 0-9? Probably Base64.','decode b64 <text>']},
+  {t:'text',q:'note.txt is ROT13 encoded. What does it say?',a:['meet at the server room'],h:['rot13 <text> in the terminal.']},
+  {t:'text',q:'Which algorithm produced the hash in hashes.txt?',a:['md5'],h:['hashid <hash>','32 hex characters.']},
+  {t:'text',q:'That hash is in every wordlist. What is the password?',a:['password'],h:['It is the most common password of all time.']},
+  {t:'choice',q:'Why is Base64 not encryption?',o:['There is no key: anyone can reverse it','It is too short','It only uses letters','It is a hash'],a:0,h:['Encryption needs a secret.']}]},
+m6:{tier:4,name:'Vulnerability hunt',dom:'Code review',
+ brief:'Source code from three internal services landed on your desk. Click the vulnerable line in each, then rate and report.',
+ tasks:[
+  {t:'code',q:'Command injection: which line runs attacker input in a shell?',lines:["@app.route('/ping')","def ping():","    host = request.args.get('host')","    out = os.popen('ping -c 1 ' + host).read()","    return render_template('ping.html', out=out)"],a:3,h:['Look for the shell call.','host = "8.8.8.8; cat /etc/passwd" would run two commands.']},
+  {t:'code',q:'Path traversal: which line lets ?file=../../etc/passwd escape the folder?',lines:["<?php","$base = '/var/www/files/';","$name = $_GET['file'];","if (!$name) die('missing');","readfile($base . $name);"],a:4,h:['Where is the path actually used?']},
+  {t:'code',q:'Which line makes every login token forgeable?',lines:["const jwt = require('jsonwebtoken');","const SECRET = 'changeme123';","function sign(user) {","  return jwt.sign({ id: user.id }, SECRET);","}"],a:1,h:['Signing is only as strong as the key.']},
+  {t:'choice',q:'Apache 2.4.49 path traversal (CVE-2021-41773) can lead to code execution. Its severity is…',o:['High to critical','Low','Medium','Informational'],a:0,h:['Remote, unauthenticated, and actively exploited.']},
+  {t:'choice',q:'Responsible disclosure means…',o:['Report privately and give the vendor time to fix','Publish the exploit immediately','Sell it to the highest bidder','Keep quiet and use it'],a:0,h:['Protect users first.']}]}
+};
+for(const m of Object.values(M))m.tasks=m.tasks.map(shufQ);
+
+const C={
+ck:{tier:0,name:'Cadet trial',time:120,n:6,gen:0,pool:[
+ {t:'choice',q:'Which of these should you keep private online?',o:['Your home address','Your favourite colour','Your favourite game','The weather'],a:0},
+ {t:'choice',q:'A stranger in a game asks for a photo and your school name. You…',o:['Say no, block them, and tell a trusted adult','Send it, they seem nice','Send only the school name','Send a photo of a friend'],a:0},
+ {t:'choice',q:'The padlock and https:// in the address bar mean…',o:['The connection is encrypted','The site is definitely honest','The site is free','You are logged in'],a:0},
+ {t:'choice',q:'Why install updates?',o:['They fix security holes','They only change colours','They slow your device down','They are always optional'],a:0},
+ {t:'choice',q:'Your digital footprint is…',o:['Everything you leave online: posts, comments and photos','A type of virus','Your shoe size online','A secret password'],a:0},
+ {t:'choice',q:'A free copy of a paid game from an unknown website might contain…',o:['Malware','Extra levels only','Nothing, it is always fine','A discount code'],a:0},
+ {t:'choice',q:'The best place to keep lots of strong passwords is…',o:['A password manager','A notebook in your school bag','One password used everywhere','Your phone wallpaper'],a:0}]},
+cn:{tier:1,name:'Explorer trial',time:120,n:6,gen:1,pool:[
+ {t:'choice',q:'Encryption turns readable data into…',o:['Ciphertext that needs a key to read','A smaller zip file','Deleted data','A hash anyone can reverse'],a:0},
+ {t:'choice',q:'A VPN mainly…',o:['Encrypts traffic between you and the VPN server','Makes you completely anonymous','Blocks all malware','Speeds up downloads'],a:0},
+ {t:'choice',q:'On public Wi-Fi, the safest choice is…',o:['Use HTTPS sites or a VPN, and avoid banking','Turn off your firewall','Share your files openly','Use one password everywhere'],a:0},
+ {t:'choice',q:'Patching means…',o:['Installing fixes for known weaknesses','Adding stickers to your laptop','Backing up files','Formatting the disk'],a:0},
+ {t:'choice',q:'A zero-day is…',o:['A flaw the vendor has no fix for yet','A virus that waits zero days','A free trial','The first day of an attack'],a:0},
+ {t:'choice',q:'Which is multi-factor authentication?',o:['Password + code from an authenticator app','Username + password','Two passwords','A longer password'],a:0},
+ {t:'choice',q:'The 3-2-1 backup rule means…',o:['3 copies, on 2 types of storage, 1 kept offsite','3 passwords, 2 users, 1 admin','Back up every 3 days','Keep backups under 3 GB'],a:0}]},
+c1:{tier:2,name:'Recruit trial',time:90,n:6,gen:2,pool:[
+ {t:'choice',q:'Which command lists hidden files too?',o:['ls -a','ls -h','cat -a','pwd -a'],a:0},
+ {t:'text',q:'Default port for HTTPS?',a:['443']},
+ {t:'choice',q:'Which file lists local user accounts on Linux?',o:['/etc/passwd','/etc/hosts','/var/log/syslog','/home/users'],a:0},
+ {t:'choice',q:'Account lockout mainly defends against…',o:['Brute-force guessing','SQL injection','DDoS','Clickjacking'],a:0},
+ {t:'choice',q:'Phishing is…',o:['Tricking people into revealing secrets','Scanning open ports','Overloading a server','Encrypting files for ransom'],a:0},
+ {t:'choice',q:'DNS translates…',o:['Domain names to IP addresses','MAC to IP','IP to ports','Passwords to hashes'],a:0}]},
+c2:{tier:3,name:'Operator trial',time:120,n:7,gen:3,pool:[
+ {t:'choice',q:'Which nmap flag detects service versions?',o:['-sV','-sn','-p-','-O'],a:0},
+ {t:'choice',q:'CSRF makes a victim\'s browser…',o:['Send a logged-in request they never intended','Run injected JavaScript','Leak DNS records','Download malware'],a:0},
+ {t:'choice',q:'Which header forces browsers to use HTTPS?',o:['Strict-Transport-Security','X-Frame-Options','Content-Type','Referer'],a:0},
+ {t:'text',q:'Port 3306 usually belongs to which database?',a:['mysql','mariadb']},
+ {t:'choice',q:'robots.txt is…',o:['Public advice to crawlers, not access control','A firewall rule file','An encrypted password store','A server log'],a:0},
+ {t:'choice',q:'SSRF makes the server…',o:['Send requests to destinations the attacker chooses','Store scripts for other users','Leak cookies to JavaScript','Crash under load'],a:0},
+ {t:'choice',q:'SQL injection falls under which OWASP Top 10 category?',o:['Injection','Security misconfiguration','Cryptographic failures','Logging failures'],a:0}]},
+c3:{tier:4,name:'Elite trial',time:150,n:8,gen:4,pool:[
+ {t:'choice',q:'Salting password hashes defeats…',o:['Precomputed rainbow tables','All brute force','Phishing','Hash collisions'],a:0},
+ {t:'choice',q:'The safest way to store passwords is…',o:['bcrypt or Argon2','MD5','SHA-1','Base64'],a:0},
+ {t:'choice',q:'Insecure deserialization most often leads to…',o:['Remote code execution','Clickjacking','Only an open redirect','Session fixation'],a:0},
+ {t:'choice',q:'A CVSS score of 9.8 is rated…',o:['Critical','High','Medium','Low'],a:0},
+ {t:'choice',q:'Least privilege means…',o:['Grant only the access a task needs','Admins share one account','Disable logging for speed','Allow all, block later'],a:0},
+ {t:'choice',q:'Command injection is best prevented by…',o:['Skipping the shell and passing arguments as a list','Escaping quotes with a regex','Hiding the endpoint','Rate limiting'],a:0},
+ {t:'text',q:'Which command searches for files with the SUID bit set? (command name only)',a:['find']}]}
+};
+const NODES=[['k1',0],['k2',0],['ck',0],['n1',1],['n2',1],['cn',1],['m1',2],['m2',2],['c1',2],['m3',3],['m4',3],['c2',3],['m5',4],['m6',4],['c3',4]].map(([id,tier])=>({id,tier,k:M[id]?'m':'c',name:(M[id]||C[id]).name}));
+const TOOLS=[['vault','Password vault','Build and keep strong passphrases','ck'],['radar','Scam radar','Spot phishing red flags','ck'],['guide','Field guide','Core security concepts','cn'],['term','Terminal','ls, cat, grep, find, submit',null],['nmap','Nmap','Port and service scanner','c1'],['curl','cURL','Raw HTTP requests','c1'],['inj','Injection kit','Payload testing for web labs','c1'],['dec','Decoder suite','decode, rot13, hashid','c2'],['aud','Code auditor','Line-by-line source review','c2'],['elite','Elite badge','Academy graduate','c3']];
+const ICON={vault:'<rect x="5" y="7" width="26" height="22" rx="3" fill="none" stroke="#93b3b2" stroke-width="2"/><circle cx="18" cy="18" r="6" fill="none" stroke="#7fd3ff" stroke-width="2.4"/><path d="M18 12v3M24 18h-3" stroke="#7fd3ff" stroke-width="2"/>',
+ radar:'<rect x="4" y="9" width="28" height="19" rx="3" fill="none" stroke="#93b3b2" stroke-width="2"/><path d="m5 11 13 9 13-9" fill="none" stroke="#93b3b2" stroke-width="2"/><circle cx="28" cy="10" r="6" fill="#ff6b4a"/><path d="M28 7v4" stroke="#1b0b06" stroke-width="2"/>',
+ guide:'<path d="M6 8c4-2 8-2 12 1v20c-4-3-8-3-12-1zM30 8c-4-2-8-2-12 1v20c4-3 8-3 12-1z" fill="none" stroke="#b7e66a" stroke-width="2.2" stroke-linejoin="round"/>',
+ term:'<rect x="3" y="6" width="30" height="24" rx="4" fill="none" stroke="#93b3b2" stroke-width="2"/><path d="m9 14 5 4-5 4M17 23h9" stroke="#5fe0b6" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+ nmap:'<circle cx="18" cy="18" r="14" fill="none" stroke="#93b3b2" stroke-width="2"/><circle cx="18" cy="18" r="8" fill="none" stroke="#93b3b2" stroke-width="2"/><path d="M18 18 29 9" stroke="#ff6b4a" stroke-width="2.4"/><circle cx="24" cy="22" r="2.5" fill="#5fe0b6"/>',
+ curl:'<path d="M5 12h22l-5-5M31 24H9l5 5" stroke="#5fe0b6" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ inj:'<path d="M12 6c-4 0-4 4-4 7s-3 5-3 5 3 2 3 5 0 7 4 7M24 6c4 0 4 4 4 7s3 5 3 5-3 2-3 5 0 7-4 7" stroke="#93b3b2" stroke-width="2.2" fill="none"/><circle cx="18" cy="18" r="3" fill="#ff6b4a"/>',
+ dec:'<circle cx="12" cy="18" r="7" fill="none" stroke="#ffcf5c" stroke-width="2.4"/><path d="M19 18h14M28 18v5M32 18v4" stroke="#ffcf5c" stroke-width="2.4" stroke-linecap="round"/>',
+ aud:'<circle cx="15" cy="15" r="9" fill="none" stroke="#93b3b2" stroke-width="2.4"/><path d="m22 22 9 9" stroke="#ff6b4a" stroke-width="3" stroke-linecap="round"/><path d="M11 13h8M11 17h5" stroke="#5fe0b6" stroke-width="2"/>',
+ elite:'<path d="M18 3 31 8v10c0 8-6 13-13 15C11 31 5 26 5 18V8z" fill="none" stroke="#ffcf5c" stroke-width="2.4"/><path d="m12 18 4 4 8-8" stroke="#ffcf5c" stroke-width="2.6" fill="none" stroke-linecap="round"/>'};
+
+// ---------- state ----------
+let S={xp:0,done:{},tasks:{},hints:{},cur:'k1'};
+try{const s=JSON.parse(localStorage.getItem('cyberops-v1'));if(s&&typeof s.xp==='number')S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('cyberops-v1',JSON.stringify(S))}catch(e){}};
+const has=t=>{const r=TOOLS.find(x=>x[0]===t);return !r[3]||!!S.done[r[3]]};
+const unlocked=id=>{const i=NODES.findIndex(n=>n.id===id);return i===0||!!S.done[id]||!!S.done[NODES[i-1].id]||(!!S.skip&&id==='m1')};
+const level=()=>1+Math.floor(S.xp/150);
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+function addXP(n){const before=level();S.xp=Math.max(0,S.xp+n);save();hud();if(level()>before)toast('Rank up: '+RANKS[Math.min(level()-1,6)])}
+function hud(){const l=level();$('#lvl').textContent=l;$('#rank').textContent=RANKS[Math.min(l-1,6)];
+ $('#xpbar').style.width=(S.xp%150)/150*100+'%';$('#xptxt').textContent=`${S.xp} XP · ${150-S.xp%150} to next rank`;
+ $('#sM').textContent=Object.keys(M).filter(k=>S.done[k]).length;
+ $('#sF').textContent=Object.keys(S.tasks).filter(k=>{const[m,i]=k.split(':');const t=M[m]&&M[m].tasks[i];return t&&(t.t==='flag'||t.t==='login')}).length;
+ $('#sT').textContent=TOOLS.filter(t=>has(t[0])).length;
+ $('#tools').innerHTML=TOOLS.map(([id,n,d])=>`<div class="tool ${has(id)?'':'lock'}"><svg viewBox="0 0 36 36" aria-hidden="true">${ICON[id]}</svg><b>${n}</b><small>${d}</small></div>`).join('')}
+
+// ---------- map ----------
+const svg=$('#map');
+const ZC=['#7fd3ff','#b7e66a','#5fe0b6','#ffcf5c','#ff6b4a'];
+function drawMap(){const W=svg.clientWidth;if(!W)return;
+ const N=TIERS.length,cols=W>=980?3:W>=600?2:1,rows=Math.ceil(N/cols),g=14,zh=cols===1?250:290,zw=(W-g*(cols-1))/cols,H=rows*zh+(rows-1)*g;
+ const fig=svg.parentElement;if(Math.abs(fig.clientHeight-H)>1)fig.style.height=H+'px';
+ const slot=i=>{const r=Math.floor(i/cols),c=r%2?cols-1-i%cols:i%cols;return {zx:c*(zw+g),zy:r*(zh+g),rev:cols>1&&r%2===1}};
+ let out=`<defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#1a353c" stroke-width="1"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#grid)"/>`;
+ const pos={},Z=[];
+ TIERS.forEach((t,i)=>{const z=slot(i);Z.push(z);const{zx,zy}=z,open=unlocked(NODES[i*3].id);
+  out+=`<g opacity="${open?1:.5}"><rect x="${zx+1}" y="${zy+1}" width="${zw-2}" height="${zh-2}" rx="18" fill="#12262c" fill-opacity=".82" stroke="#24454d"/>
+  <text x="${zx+18}" y="${zy+32}" fill="#e7f2f1" font-size="17" font-weight="700" font-family="Space Grotesk,system-ui,sans-serif">Tier ${i+1} · ${t.n}</text>
+  <text x="${zx+18}" y="${zy+52}" fill="${ZC[i]}" font-size="13" font-family="IBM Plex Mono,monospace">${t.d}${open?'':' · locked'}</text></g>`;
+  [[.2,.72],[.5,.44],[.8,.72]].forEach(([fx,fy],j)=>{pos[NODES[i*3+j].id]=[zx+zw*(z.rev?1-fx:fx),zy+zh*fy]})});
+ if(rows*cols>N){const{zx,zy}=slot(N),cx=zx+zw/2,cy=zy+zh/2,gr=!!S.done.c3;
+  out+=`<rect x="${zx+1}" y="${zy+1}" width="${zw-2}" height="${zh-2}" rx="18" fill="none" stroke="#24454d" stroke-dasharray="6 6"/>
+  <path transform="translate(${cx-29} ${cy-86})" d="M29 2 54 12v20c0 16-11 27-25 32C15 59 4 48 4 32V12z" fill="${gr?'#0f2622':'none'}" stroke="${gr?'#5fe0b6':'#2b4f57'}" stroke-width="2.5"/>
+  <text x="${cx}" y="${cy+12}" text-anchor="middle" fill="#e7f2f1" font-size="17" font-weight="700" font-family="Space Grotesk,system-ui,sans-serif">Graduation</text>
+  <text x="${cx}" y="${cy+36}" text-anchor="middle" fill="#93b3b2" font-size="13" font-family="Space Grotesk,system-ui,sans-serif">${gr?'You are an Academy graduate':'Clear all five tiers to graduate'}</text>`}
+ NODES.forEach((n,i)=>{if(!i)return;const p=NODES[i-1],[a,b]=pos[p.id],[c,d]=pos[n.id],pz=Z[p.tier],nz=Z[n.tier];
+  const col=S.done[n.id]?'#5fe0b6':S.done[p.id]?'#ff6b4a':'#2b4f57',edge=(x,z)=>x>z.zx+zw/2?z.zx+zw-12:z.zx+12,dp=pz.zy===nz.zy?`M${a} ${b}H${(a+c)/2}V${d}H${c}`:`M${a} ${b}H${edge(a,pz)}V${pz.zy+zh+g/2}H${edge(c,nz)}V${d}H${c}`;
+  out+=`<path d="${dp}" fill="none" stroke="${col}" stroke-width="2.5" class="${!S.done[n.id]&&S.done[p.id]?'live':''}"/>`});
+ NODES.forEach(n=>{const[x,y]=pos[n.id],r=26,done=S.done[n.id],open=unlocked(n.id),cur=S.cur===n.id,z=Z[n.tier];
+  const fill=done?'#5fe0b6':open?'#2a1712':'#152a30',stroke=done?'#5fe0b6':open?'#ff6b4a':'#2b4f57';
+  const shape=n.k==='c'?(p=>`points="${[0,1,2,3,4,5].map(k=>{const a=Math.PI/3*k-Math.PI/2;return (x+Math.cos(a)*p).toFixed(1)+','+(y+Math.sin(a)*p).toFixed(1)}).join(' ')}"`):null;
+  const el=(p,cls,extra)=>shape?`<polygon ${shape(p)} class="${cls}" ${extra}/>`:`<circle cx="${x}" cy="${y}" r="${p}" class="${cls}" ${extra}/>`;
+  const glyph=done?`<path d="m${x-9} ${y} 6 6 12-13" fill="none" stroke="#06231a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`
+   :open?`<text x="${x}" y="${y+6}" text-anchor="middle" fill="#ff6b4a" font-size="17" font-weight="700" font-family="IBM Plex Mono,monospace">${n.k==='c'?'!':NODES.filter(q=>q.k==='m').indexOf(n)+1}</text>`
+   :`<rect x="${x-7}" y="${y-2}" width="14" height="11" rx="2" fill="#4a6a70"/><path d="M${x-4} ${y-2}v-4a4 4 0 0 1 8 0v4" fill="none" stroke="#4a6a70" stroke-width="2.2"/>`;
+  const lw=n.name.length*7.4,lx=Math.min(Math.max(x,z.zx+lw/2+8),z.zx+zw-lw/2-8);
+  out+=`<g class="node" tabindex="0" role="button" data-id="${n.id}" aria-label="${esc(n.name)}${done?' (cleared)':open?' (open)':' (locked)'}">
+   ${open&&!done?el(r,'pulse',`fill="none" stroke="#ff6b4a" stroke-width="2"`):''}
+   ${cur?el(r+9,'',`fill="none" stroke="#ffcf5c" stroke-width="1.5" stroke-dasharray="3 4"`):''}
+   ${el(r,'ring',`fill="${fill}" stroke="${stroke}" stroke-width="2.5"`)}${glyph}
+   <text x="${lx}" y="${y+r+22}" text-anchor="middle" fill="${open?'#e7f2f1':'#6d8c8c'}" font-size="14" font-family="Space Grotesk,system-ui,sans-serif">${esc(n.name)}</text></g>`});
+ svg.innerHTML=out}
+svg.addEventListener('click',e=>{const g=e.target.closest('.node');if(g)openNode(g.dataset.id)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openNode(g.dataset.id)}});
+const mapRO=new ResizeObserver(drawMap);mapRO.observe(svg);
+
+function openNode(id,scroll=true){if(!unlocked(id)){toast('Locked. Clear the previous node first.');return}
+ S.cur=id;save();clearInterval(CH.tm);drawMap();(M[id]?renderMission:renderChallengeIntro)(id);
+ if(scroll)$('#panel').scrollIntoView({behavior:'smooth',block:'start'})}
+
+// ---------- mission ----------
+let T=null;const PH={},SO={};
+const spotR=(t,j)=>j>=100?t.body[j-100][1]:t.hd[j][1];
+const pwChecks=v=>[['14+ characters',v.length>=14],['A capital letter',/[A-Z]/.test(v)],['A small letter',/[a-z]/.test(v)],['A number',/\d/.test(v)],['A symbol',/[^A-Za-z0-9\s]/.test(v)]];
+function renderMission(id){const m=M[id],t=TIERS[m.tier];
+ $('#pwrap').innerHTML=`<div class="mhead"><h2>${esc(m.name)}</h2><div><span class="tag t">${t.d}</span><span class="tag">${esc(m.dom)}</span><span class="tag">${t.x} XP per task · ${t.b} XP bonus</span></div></div>
+ <p class="brief">${esc(m.brief)}</p>${m.learn?`<div class="learn">${m.learn.map(([a,b])=>`<div class="lc"><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('')}</div>`:''}<div class="cols ${m.fs?'term2':''}"><div id="tasks"></div>${m.fs?termHTML(m):''}</div>`;
+ renderTasks(id);if(m.fs)initTerm(id)}
+function key(id,i){return id+':'+i}
+function renderTasks(id){const m=M[id];
+ $('#tasks').innerHTML=m.tasks.map((t,i)=>{const k=key(id,i),done=!!S.tasks[k],hn=S.hints[k]||0;
+  let ctl='';
+  if(done)ctl=`<div class="msg good">${t.t==='flag'||t.t==='login'?'Secret code found: <span class="mono">'+esc(t.a)+'</span>':'Solved'}</div>`;
+  else{
+   if(t.t==='cmd')ctl=`<div class="note">Run it in the terminal.</div>`;
+   if(t.t==='flag')ctl=`<div class="note">A secret code (also called a flag) is planted on the system to prove you got in. It looks like <span class="mono">FLAG{some_words}</span>. Copy it from the terminal and paste it below.</div>`;
+   if(t.t==='text'||t.t==='flag')ctl+=`<div class="row"><input class="in" id="i${i}" placeholder="${t.t==='flag'?'Paste the secret code here':'Your answer'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn go" data-chk="${i}">${t.t==='flag'?'Check code':'Check'}</button></div>`;
+   if(t.t==='choice')ctl=`<div class="opts">${t.o.map((o,j)=>`<button class="btn" data-opt="${i}" data-j="${j}">${esc(o)}</button>`).join('')}</div>`;
+   if(t.t==='code')ctl=`<div class="code">${t.lines.map((l,j)=>`<button class="line" data-ln="${i}" data-j="${j}"><span class="ln">${j+1}</span>${esc(l)}</button>`).join('')}</div>`;
+   if(t.t==='login')ctl=`<div class="row"><input class="in" id="lu" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false"><input class="in" id="lp" placeholder="password" autocomplete="off"></div>
+    <div class="sql" id="sqlp"></div><button class="btn go" data-login="${i}" style="justify-self:start">Log in</button>`;
+   if(t.t==='pwd')ctl=`<div class="note">Invent a new one just for practice. Never type a real password into a game or quiz.</div><input class="in mono" id="pw${i}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Try three or four random words"><div class="meter"><i id="pm${i}"></i></div><div class="checks" id="pc${i}">${pwChecks('').map(c=>`<span>${c[0]}</span>`).join('')}</div><button class="btn go" data-pwok="${i}" id="pb${i}" disabled style="justify-self:start">Lock it in</button>`;
+   if(t.t==='sort'){const d=SO[k]||new Set();ctl=t.items.map(([x,c],j)=>`<div class="si ${d.has(j)?'ok':''}" id="s${i}_${j}"><span>${esc(x)}</span>${d.has(j)?`<span class="lab">${esc(t.labels[c])}</span>`:`<div class="row">${t.labels.map((l,li)=>`<button class="btn" data-sort="${i}" data-j="${j}" data-l="${li}">${esc(l)}</button>`).join('')}</div>`}</div>`).join('')}
+   if(t.t==='phish'){const f=PH[k]||new Set(),seg=(arr,o)=>arr.map(([x,r,c],j)=>x==='\n'?'<br>':r===undefined?esc(x):`<button class="spot ${c||''} ${f.has(o+j)?'f':''}" data-spot="${i}" data-j="${o+j}">${esc(x)}</button>`).join('');
+    ctl=`<div class="mail"><div class="hd">${seg(t.hd,0)}</div>${seg(t.body,100)}</div><div class="note" id="pc${i}">Red flags found: ${f.size} of ${t.need}</div><div id="pl${i}" style="display:grid;gap:6px">${[...f].map(j=>`<div class="hint">${esc(spotR(t,j))}</div>`).join('')}</div>`}
+   ctl+=`<div class="msg" id="g${i}"></div>`;
+   ctl+=(t.h||[]).slice(0,hn).map(h=>`<div class="hint">${esc(h)}</div>`).join('');
+   if(hn<(t.h||[]).length)ctl+=`<button class="hbtn" data-hint="${i}">Get a hint (−5 XP)</button>`}
+  return `<div class="task ${done?'done':''}" id="t${i}"><h3><span class="num">${done?'✓':i+1}</span><span>${esc(t.q)}</span></h3><div class="ctl">${ctl}</div></div>`}).join('');
+ const lu=$('#lu');if(lu){const up=()=>{$('#sqlp').innerHTML=`SELECT * FROM users WHERE user='<b>${esc(lu.value)}</b>' AND pass='<b>${esc($('#lp').value)}</b>'`};lu.oninput=up;$('#lp').oninput=up;up()}}
+function wrong(i,msg){const el=$('#t'+i);el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');const g=$('#g'+i);if(g){g.className='msg bad';g.textContent=msg}}
+function solve(id,i){const k=key(id,i);if(S.tasks[k])return;S.tasks[k]=1;const t=TIERS[M[id].tier];addXP(t.x);toast(`+${t.x} XP`);
+ if(S.cur===id&&$('#tasks'))renderTasks(id);checkMission(id)}
+function checkMission(id){const m=M[id];if(S.done[id]||!m.tasks.every((_,i)=>S.tasks[key(id,i)]))return;
+ S.done[id]=true;const b=TIERS[m.tier].b;addXP(b);drawMap();hud();
+ setTimeout(()=>celebrate('Mission complete',`+${b} XP`,`${m.name} auto-completed. Every objective cleared.`),400)}
+$('#pwrap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=S.cur,m=M[id];
+ if(b.dataset.hint!=null){const i=+b.dataset.hint,k=key(id,i);S.hints[k]=(S.hints[k]||0)+1;addXP(-5);renderTasks(id);return}
+ if(b.dataset.chk!=null){const i=+b.dataset.chk,t=m.tasks[i],v=$('#i'+i).value;
+  if(t.t==='flag'?flagOk(v,t.a):t.a.some(a=>norm(a)===norm(v)))solve(id,i);else wrong(i,t.t==='flag'?'That code does not match. Copy the whole line that starts with FLAG{ and paste it here.':'Not quite. Try again or take a hint.');return}
+ if(b.dataset.opt!=null){const i=+b.dataset.opt;if(+b.dataset.j===m.tasks[i].a)solve(id,i);else{b.disabled=true;wrong(i,'Wrong option.')}return}
+ if(b.dataset.ln!=null){const i=+b.dataset.ln;if(+b.dataset.j===m.tasks[i].a)solve(id,i);else{b.classList.add('badl');wrong(i,'That line is safe. Keep looking.')}return}
+ if(b.dataset.pwok!=null){solve(id,+b.dataset.pwok);return}
+ if(b.dataset.sort!=null){const i=+b.dataset.sort,j=+b.dataset.j,t=m.tasks[i],k=key(id,i);
+  if(+b.dataset.l!==t.items[j][1]){b.disabled=true;wrong(i,t.wrong||'Not quite. Try another answer.');return}
+  (SO[k]=SO[k]||new Set()).add(j);const r=$(`#s${i}_${j}`);r.classList.add('ok');r.querySelector('.row').outerHTML=`<span class="lab">${esc(t.labels[t.items[j][1]])}</span>`;
+  const g=$('#g'+i);g.className='msg good';g.textContent=`Correct! ${SO[k].size} of ${t.items.length} sorted.`;if(SO[k].size===t.items.length)setTimeout(()=>solve(id,i),600);return}
+ if(b.dataset.spot!=null){const i=+b.dataset.spot,j=+b.dataset.j,t=m.tasks[i],k=key(id,i),r=spotR(t,j),g=$('#g'+i);
+  if(!r){b.classList.add('n');g.className='msg';g.textContent='That part looks normal. Keep looking.';return}
+  const f=PH[k]=PH[k]||new Set();if(f.has(j))return;f.add(j);b.classList.add('f');g.className='msg good';g.textContent='Red flag spotted!';
+  $('#pc'+i).textContent=`Red flags found: ${f.size} of ${t.need}`;$('#pl'+i).insertAdjacentHTML('beforeend',`<div class="hint">${esc(r)}</div>`);if(f.size>=t.need)setTimeout(()=>solve(id,i),1200);return}
+ if(b.dataset.login!=null){const i=+b.dataset.login,u=$('#lu').value,p=$('#lp').value,re=/'\s*or\s+'?1'?\s*=\s*'?1|'\s*or\s+true|'\s*--|'\s*#/i;
+  if(re.test(u)||re.test(p)){$('#g'+i).className='msg good';$('#g'+i).textContent='Logged in as admin. Secret code: '+m.tasks[i].a;setTimeout(()=>solve(id,i),900)}
+  else wrong(i,'Invalid credentials. Watch how your input changes the query.')}});
+$('#pwrap').addEventListener('input',e=>{const mm=/^pw(\d+)$/.exec(e.target.id);if(!mm)return;const i=mm[1],c=pwChecks(e.target.value),n=c.filter(x=>x[1]).length,bar=$('#pm'+i);
+ bar.style.width=n*20+'%';bar.style.background=['#ff6b4a','#ff6b4a','#ff6b4a','#ffcf5c','#ffcf5c','#5fe0b6'][n];
+ $('#pc'+i).innerHTML=c.map(x=>`<span class="${x[1]?'y':''}">${x[1]?'✓ ':''}${x[0]}</span>`).join('');$('#pb'+i).disabled=n<5});
+$('#pwrap').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id&&/^i\d+$/.test(e.target.id))$(`[data-chk="${e.target.id.slice(1)}"]`).click()});
+
+// ---------- terminal ----------
+function termHTML(m){return `<div class="term"><div class="tbar"><i></i><i></i><i></i><span>${m.user}@cyberops: training shell</span></div><div class="tout" id="tout"></div>
+ <div class="tin"><label for="tcmd" id="tps"></label><input id="tcmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command"></div></div>`}
+function initTerm(id){const m=M[id];T={id,m,cwd:m.home,hist:[],hi:0};pr(`CyberOps training shell. Type help for commands.`,'s');ps();
+ const inp=$('#tcmd');inp.onkeydown=e=>{if(e.key==='Enter'){const v=inp.value;inp.value='';run(v)}
+  else if(e.key==='ArrowUp'){T.hi=Math.max(0,T.hi-1);inp.value=T.hist[T.hi]||'';e.preventDefault()}
+  else if(e.key==='ArrowDown'){T.hi=Math.min(T.hist.length,T.hi+1);inp.value=T.hist[T.hi]||''}};
+ $('.term').addEventListener('click',()=>inp.focus())}
+function ps(){$('#tps').textContent=`${T.m.user}:${T.cwd.replace(T.m.home,'~')}$`}
+function pr(t,c){const o=$('#tout'),d=document.createElement('div');if(c)d.className=c;d.textContent=t;o.appendChild(d);o.scrollTop=o.scrollHeight}
+function resolve(p){if(!p)return T.cwd;if(p==='~')return T.m.home;p=p.replace(/^~/,T.m.home);const st=[];for(const s of (p[0]==='/'?p:T.cwd+'/'+p).split('/')){if(!s||s==='.')continue;if(s==='..')st.pop();else st.push(s)}return '/'+st.join('/')}
+const tok=s=>(s.match(/'[^']*'|"[^"]*"|\S+/g)||[]).map(x=>x.replace(/^(['"])([\s\S]*)\1$/,'$2'));
+const O=o=>({o,e:false}),E=o=>({o,e:true});
+function run(line){pr(`${$('#tps').textContent} ${line}`,'p');line=line.trim();if(!line)return;T.hist.push(line);T.hi=T.hist.length;
+ const segs=line.split('|').map(s=>s.trim());if(segs.some(s=>!s)){pr("syntax error near unexpected token '|'",'e');return}
+ let input=null,ok=true;
+ for(let k=0;k<segs.length;k++){const r=exec(tok(segs[k]),input);if(r.e){ok=false;pr(r.o,'e');break}input=r.o}
+ if(ok&&input)pr(input);else if(ok&&input===''&&segs.some(x=>/^grep\b/.test(x)))pr('(no matching lines)','s');
+ if(ok)T.m.tasks.forEach((t,i)=>{if(t.t==='cmd'&&t.m.test(line))solve(T.id,i)})}
+function text(c,files,inp){const fs=T.m.fs;if(!files.length)return inp!=null?O(inp):E(`${c}: missing file name. Usage: ${c} <file>`);
+ const out=[];for(const f of files){const p=resolve(f);if(fs.d[p])return E(`${c}: ${f}: Is a directory`);if(fs.f[p]==null)return E(`${c}: ${f}: No such file or directory`);out.push(fs.f[p])}return O(out.join('\n'))}
+function split(a){const fl=[],pos=[];a.forEach(x=>/^-[a-zA-Z0-9]+$/.test(x)&&!pos.length?fl.push(...x.slice(1)):pos.push(x));return [fl,pos]}
+function exec(a,inp){const fs=T.m.fs,[c,...args]=a,rest=args.join(' ');
+ const locked=t=>has(t)?null:E(`${c}: locked. Clear the earlier trials to unlock this tool.`);
+ switch(c){
+  case 'help':return O('Files:   ls [-a] [-l] [dir]   cd [dir]   pwd   cat <file>   less <file>\n         head/tail [-n N] <file>   find <dir> -name <pattern>\nSearch:  grep [-i -n -v -c] <text> [file]   wc [-l]   sort [-r]   uniq [-c]\nOther:   whoami   echo   clear   submit <secret code>\nPipes:   cat logs/auth.log | grep Failed | wc -l'
+   +(has('nmap')?'\nTools:   nmap <ip>   curl <url>':'')+(has('dec')?'\nCrypto:  decode b64|hex <text>   rot13 <text>   hashid <hash>':''));
+  case 'whoami':return O(T.m.user);
+  case 'pwd':return O(T.cwd);
+  case 'echo':return O(rest);
+  case 'clear':$('#tout').innerHTML='';return O('');
+  case 'ls':{const[fl,pos]=split(args),all=fl.includes('a'),long=fl.includes('l'),tg=pos[0],p=resolve(tg),d=fs.d[p];
+   if(fs.f[p]!=null)return O(p.split('/').pop());if(!d)return E(`ls: cannot access '${tg}': No such file or directory`);
+   const base=p==='/'?'':p,names=(all?['.','..']:[]).concat(d.filter(n=>all||n[0]!=='.'));
+   if(long)return O(names.map(n=>{const fp=base+'/'+n,dir=n==='.'||n==='..'||fs.d[fp];return `${dir?'drwxr-xr-x':'-rw-------'} ${T.m.user} ${String(dir?4096:(fs.f[fp]||'').length).padStart(5)}  ${n}${dir&&n[0]!=='.'?'/':''}`}).join('\n'));
+   return O(names.map(n=>fs.d[base+'/'+n]?n+'/':n).join('   ')||'(empty)')}
+  case 'cd':{const tg=args[0],p=tg?resolve(tg):T.m.home;if(fs.d[p]){T.cwd=p;ps();return O('')}return E(fs.f[p]!=null?`cd: ${tg}: Not a directory`:`cd: ${tg}: No such file or directory`)}
+  case 'cat':case 'less':case 'more':return text(c,args,inp);
+  case 'head':case 'tail':{const[fl,pos]=split(args);let n=10;const ni=args.indexOf('-n');let files=pos;
+   if(ni>=0){n=+args[ni+1]||10;files=args.filter((x,i)=>i!==ni&&i!==ni+1&&x[0]!=='-')}else if(fl.length&&/^\d+$/.test(fl.join('')))n=+fl.join('');
+   const r=text(c,files,inp);if(r.e)return r;const L=r.o.split('\n');return O((c==='head'?L.slice(0,n):L.slice(-n)).join('\n'))}
+  case 'wc':{const[fl,pos]=split(args),r=text(c,pos,inp);if(r.e)return r;const L=r.o?r.o.split('\n').length:0;
+   return O(fl.includes('l')?String(L):`${L} ${r.o.split(/\s+/).filter(Boolean).length} ${r.o.length}`)}
+  case 'sort':{const[fl,pos]=split(args),r=text(c,pos,inp);if(r.e)return r;const L=r.o.split('\n').sort();return O((fl.includes('r')?L.reverse():L).join('\n'))}
+  case 'uniq':{const[fl,pos]=split(args),r=text(c,pos,inp);if(r.e)return r;const g=[];r.o.split('\n').forEach(l=>{const t=g[g.length-1];if(t&&t[1]===l)t[0]++;else g.push([1,l])});
+   return O(g.map(([n,l])=>fl.includes('c')?String(n).padStart(4)+' '+l:l).join('\n'))}
+  case 'grep':{const[fl,pos]=split(args);if(!pos.length)return E('usage: grep [-i -n -v -c] <text> [file]   e.g. grep Failed logs/auth.log');
+   const pat=pos[0],r=text(c,pos.slice(1),inp);if(r.e)return r;const ci=fl.includes('i'),inv=fl.includes('v');
+   const L=r.o.split('\n').map((l,i)=>[i+1,l]).filter(([,l])=>(ci?l.toLowerCase().includes(pat.toLowerCase()):l.includes(pat))!==inv);
+   return O(fl.includes('c')?String(L.length):L.map(([n,l])=>fl.includes('n')?n+':'+l:l).join('\n'))}
+  case 'find':{const st=args[0]&&args[0][0]!=='-'?args[0]:'.',start=resolve(st),ni=args.indexOf('-name'),pat=ni>=0&&args[ni+1]?args[ni+1]:'*';
+   if(!fs.d[start])return E(`find: '${st}': No such file or directory`);
+   const re=new RegExp('^'+pat.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$');
+   return O(Object.keys(fs.f).concat(Object.keys(fs.d)).filter(p=>p!==start&&(start==='/'||p.startsWith(start+'/'))&&re.test(p.split('/').pop())).sort().join('\n'))}
+  case 'submit':{const f=T.m.tasks.findIndex(t=>t.t==='flag'&&flagOk(rest,t.a));if(f<0)return E('That secret code does not match. Paste the whole FLAG{...} line.');setTimeout(()=>solve(T.id,f),0);return O('Secret code accepted.')}
+  case 'nmap':{const l=locked('nmap');if(l)return l;const ip=args[args.length-1],r=T.m.net&&T.m.net.nmap[ip];return r?O(r):E(`Note: host ${ip||'?'} seems down or out of scope.`)}
+  case 'curl':{const l=locked('curl');if(l)return l;const u=(args[args.length-1]||'').replace(/^https?:\/\//,'').replace(/\/$/,''),r=T.m.net&&T.m.net.curl[u];return r!=null?O(r):E('404 Not Found')}
+  case 'decode':{const l=locked('dec');if(l)return l;const t=args.slice(1).join(' ');try{return O(args[0]==='hex'?t.replace(/\s/g,'').match(/../g).map(h=>String.fromCharCode(parseInt(h,16))).join(''):atob(t))}catch(e){return E('decode: invalid input. Use decode b64 <text> or decode hex <text>')}}
+  case 'rot13':{const l=locked('dec');if(l)return l;return O(rot13(rest||inp||''))}
+  case 'hashid':{const l=locked('dec');if(l)return l;const h=(args[0]||inp||'').trim().split(':').pop();return O(/^\$2[aby]\$/.test(h)?'Possible: bcrypt':!/^[0-9a-f]+$/i.test(h)?'Unknown format':({32:'Possible: MD5',40:'Possible: SHA-1',64:'Possible: SHA-256',128:'Possible: SHA-512'}[h.length]||'Unknown length'))}
+  default:return E(`${c}: command not found. Try help.`)}}
+
+// ---------- challenge ----------
+const CH={};
+function renderChallengeIntro(id){const c=C[id],t=TIERS[c.tier];
+ $('#pwrap').innerHTML=`<div class="mhead"><h2>${esc(c.name)}</h2><div><span class="tag t">${t.d}</span><span class="tag">${c.n} questions · ${c.time}s</span></div></div>
+ <p class="brief">A timed stage-end trial mixing questions from this tier with freshly generated puzzles. Score ${Math.ceil(c.n*.7)} or more to clear it${S.done[id]?' (already cleared, replay for practice)':''}. Clearing unlocks: ${TOOLS.filter(x=>x[3]===id).map(x=>x[1]).join(', ')}.</p>
+ <button class="btn go" id="chgo">Start trial</button>`;
+ $('#chgo').onclick=()=>startChallenge(id)}
+function startChallenge(id){const c=C[id];const pool=shuffle(c.pool.slice()).slice(0,c.n-2).concat([gen(c.gen),gen(c.gen)]).map(shufQ);
+ Object.assign(CH,{id,qs:shuffle(pool),i:0,sc:0,left:c.time});clearInterval(CH.tm);
+ CH.tm=setInterval(()=>{CH.left--;const e=$('#clock');if(e)e.textContent=CH.left+'s';if(CH.left<=0)endChallenge()},1000);showQ()}
+function showQ(){const q=CH.qs[CH.i],c=C[CH.id];
+ $('#pwrap').innerHTML=`<div class="mhead"><h2>${esc(c.name)}</h2><div><span class="tag t mono" id="clock">${CH.left}s</span><span class="tag">Question ${CH.i+1} of ${CH.qs.length}</span><span class="tag">Score ${CH.sc}</span></div></div>
+ <div class="task" id="tq" style="margin-top:16px"><h3><span class="num">${CH.i+1}</span><span class="mono" style="overflow-wrap:anywhere">${esc(q.q)}</span></h3><div class="ctl">
+ ${q.t==='choice'?`<div class="opts">${q.o.map((o,j)=>`<button class="btn" data-cq="${j}">${esc(o)}</button>`).join('')}</div>`
+ :`<div class="row"><input class="in" id="cin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer"><button class="btn go" id="cok">Answer</button></div>`}<div class="msg" id="cmsg"></div></div></div>`;
+ $('#pwrap').querySelectorAll('[data-cq]').forEach(b=>b.onclick=()=>answer(+b.dataset.cq===q.a,q));
+ const ci=$('#cin');if(ci){ci.focus({preventScroll:true});const go=()=>answer(q.a.some(a=>norm(a)===norm(ci.value)),q);$('#cok').onclick=go;ci.onkeydown=e=>{if(e.key==='Enter')go()}}}
+function answer(ok,q){if(CH.lock)return;CH.lock=true;if(ok)CH.sc++;const m=$('#cmsg');m.className='msg '+(ok?'good':'bad');
+ m.textContent=ok?'Correct':'Answer: '+(q.t==='choice'?q.o[q.a]:q.a[0]);
+ setTimeout(()=>{CH.lock=false;CH.i++;if(CH.i>=CH.qs.length)endChallenge();else showQ()},ok?600:1400)}
+function endChallenge(){clearInterval(CH.tm);const c=C[CH.id],need=Math.ceil(c.n*.7),pass=CH.sc>=need,first=pass&&!S.done[CH.id];
+ if(pass){const b=first?TIERS[c.tier].b*2:20;S.done[CH.id]=true;addXP(b);drawMap();hud();
+  celebrate(CH.id==='c3'?'Academy graduate':CH.id==='ck'?'Cadet badge earned':'Trial cleared',`+${b} XP`,first?`Score ${CH.sc}/${c.n}. Unlocked: ${TOOLS.filter(x=>x[3]===CH.id).map(x=>x[1]).join(', ')}.`:`Score ${CH.sc}/${c.n}. Practice bonus earned.`)}
+ $('#pwrap').innerHTML=`<div class="mhead"><h2>${pass?'Trial cleared':'Trial failed'}</h2><div><span class="tag">Score ${CH.sc} / ${c.n}</span><span class="tag">Needed ${need}</span></div></div>
+ <p class="brief">${pass?'Nice work. Head back to the map for the next tier.':'Review the tier missions and the endless lab, then try again. Questions change every attempt.'}</p><button class="btn go" id="chgo">${pass?'Replay':'Retry trial'}</button>`;
+ $('#chgo').onclick=()=>startChallenge(CH.id)}
+
+// ---------- generator ----------
+const PORTS=[[21,'ftp'],[22,'ssh'],[23,'telnet'],[25,'smtp'],[53,'dns'],[80,'http'],[110,'pop3'],[143,'imap'],[443,'https'],[445,'smb'],[3306,'mysql'],[3389,'rdp'],[5432,'postgresql']];
+const WORDS=['firewall','payload','rootkit','phishing','sandbox','honeypot','exploit','cipher','botnet','zeroday','keylogger','backdoor'];
+const PHR=['patch your servers','trust but verify','least privilege wins','defense in depth','never reuse passwords'];
+const HTTP=[['401','Unauthorized: credentials missing or invalid'],['403','Forbidden: authenticated but not allowed'],['404','Not Found'],['500','Internal Server Error'],['302','Found: temporary redirect'],['429','Too Many Requests: rate limited']];
+const SAFE=[['Clicking a link in a text from an unknown number',1],['Asking a parent before downloading an app',0],['Posting your school name and home address',1],['Locking your phone with a PIN',0],['Telling a game friend your password',1],['Installing updates when your tablet asks',0],['Checking a bank account on free café Wi-Fi',1],['Turning on two-factor authentication',0],['Downloading a free movie from a pop-up site',1],['Logging out on a shared computer',0]];
+const CIA=[["A hacker leaks a school's student records online.",0],['Someone secretly changes their grade in the school database.',1],['A flood of fake traffic knocks a game server offline.',2],['A stolen laptop exposes unencrypted customer files.',0],['Malware edits the bank account numbers on invoices.',1],['Ransomware stops a hospital opening patient files.',2]];
+const MAL=[['Copies itself across a network with nobody clicking anything.',1],["A free 'speed booster' app that secretly lets attackers in.",2],['Locks your files and asks for payment to unlock them.',3],['Records your keystrokes and sends them to a stranger.',4],['Hides inside a document and runs when the file is opened.',0]];
+const rhex=n=>{const a=new Uint8Array(n/2);crypto.getRandomValues(a);return [...a].map(b=>b.toString(16).padStart(2,'0')).join('')};
+const G={
+ pwdpick:()=>{const W=['Purple','Tiger','River','Rocket','Mango','Cloud','Pixel','Forest','Comet','Lemon','Otter','Maple'],sp=shuffle(W.slice()).slice(0,4).join('')+(2+Math.floor(Math.random()*8))+pick(['!','#','?','&']);
+  return {t:'choice',q:'Which password is the strongest?',o:shuffle(['password','12345678','iloveyou','football1','Sunshine','qwerty123','abc123','dragon','monkey2020']).slice(0,3).concat(sp),a:3,h:['Longer is stronger.','Look for several random words plus a number and a symbol.']}},
+ safe:()=>{const[x,v]=pick(SAFE);return {t:'choice',q:`Safe or risky? ${x}`,o:['Safe','Risky'],a:v,h:['Could a stranger or scammer use this to trick you or find you?']}},
+ cia:()=>{const[x,v]=pick(CIA);return {t:'choice',q:`Which part of the CIA triad is hit? ${x}`,o:['Confidentiality','Integrity','Availability'],a:v,h:['Confidentiality = secrets leak. Integrity = data changed. Availability = it stops working.']}},
+ mal:()=>{const[x,v]=pick(MAL);return {t:'choice',q:`Which type of malware is this? ${x}`,o:['Virus','Worm','Trojan','Ransomware','Spyware'],a:v,h:['Does it spread alone, hide inside something useful, lock files, or spy?']}},
+ port:()=>{const[p,s]=pick(PORTS);return {t:'text',q:`Which service uses TCP port ${p} by default?`,a:s==='postgresql'?[s,'postgres']:[s],h:['Well-known services use ports below 1024; databases sit higher.',`Starts with "${s[0]}" and has ${s.length} letters.`]}},
+ http:()=>{const r=pick(HTTP),o=shuffle(HTTP.filter(x=>x!==r)).slice(0,3).map(x=>x[1]).concat(r[1]);return {t:'choice',q:`HTTP status ${r[0]} means…`,o,a:3,h:['4xx = client side problem, 5xx = server side, 3xx = redirect.']}},
+ cidr:d=>{const n=d>=3?24+Math.floor(Math.random()*7):22+Math.floor(Math.random()*4);return {t:'text',q:`How many usable hosts are in 10.20.0.0/${n}?`,a:[String(2**(32-n)-2)],h:['Usable hosts = 2^(32 − prefix) − 2.',`2^${32-n} = ${2**(32-n)}`]}},
+ b64:()=>{const w=pick(WORDS);return {t:'text',q:`Decode this Base64: ${btoa(w)}`,a:[w],h:['Base64 turns every 3 bytes into 4 characters.',`The word has ${w.length} letters and is a security term.`]}},
+ rot:()=>{const p=pick(PHR);return {t:'text',q:`Decode this ROT13: ${rot13(p)}`,a:[p],h:['Shift each letter 13 places. Applying it twice gives the original.',`The first word is "${p.split(' ')[0]}".`]}},
+ hex:()=>{const w=pick(WORDS);return {t:'text',q:`Decode this hex: ${[...w].map(c=>c.charCodeAt(0).toString(16)).join(' ')}`,a:[w],h:['Each pair of hex digits is one ASCII character.','0x61 is "a", and letters count up from there.']}},
+ hash:()=>{const[l,n]=pick([[32,'md5'],[40,'sha1'],[64,'sha256']]);return {t:'text',q:`Identify the hash type: ${rhex(l)}`,a:[n,n.replace('sha','sha-')],h:['Count the hex characters.','32 = MD5, 40 = SHA-1, 64 = SHA-256.']}},
+ caesar:()=>{const w=pick(WORDS),k=3+Math.floor(Math.random()*20);return {t:'text',q:`Caesar cipher, shift +${k}: ${w.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-97+k)%26+97))}. Decode it.`,a:[w],h:[`Shift every letter back by ${k}.`,`The first letter is "${w[0]}".`]}}
+};
+const GD=[['pwdpick','safe'],['cia','mal','safe'],['port','http','cidr'],['b64','rot','cidr','port'],['hex','hash','caesar','b64']];
+function gen(d){return G[pick(GD[d])](d)}
+let LD=0,LQ=null,LH=0;
+$('#seg').innerHTML=TIERS.map((t,i)=>`<button class="btn" data-d="${i}" aria-pressed="${!i}">${t.d}</button>`).join('')+`<button class="btn go" id="lgen">Generate challenge</button>`;
+$('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d!=null){LD=+b.dataset.d;$('#seg').querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',x===b))}else newLab()};
+function newLab(){LQ=shufQ(gen(LD));LH=0;$('#lq').textContent=LQ.q;labCtl()}
+function labCtl(msg=''){const q=LQ;$('#lctl').innerHTML=(q.t==='choice'?`<div class="opts">${q.o.map((o,j)=>`<button class="btn" data-lo="${j}">${esc(o)}</button>`).join('')}</div>`
+ :`<div class="row"><input class="in" id="lin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer"><button class="btn go" id="lok">Check</button></div>`)
+ +`<div class="msg" id="lmsg" style="margin-top:8px">${msg}</div>`+q.h.slice(0,LH).map(h=>`<div class="hint" style="margin-top:6px">${esc(h)}</div>`).join('')
+ +(LH<q.h.length?`<button class="hbtn" id="lhint">Generate a hint</button>`:'');
+ const lin=$('#lin');if(lin){$('#lok').onclick=()=>labAns(q.a.some(a=>norm(a)===norm(lin.value)));lin.onkeydown=e=>{if(e.key==='Enter')$('#lok').click()}}
+ $('#lctl').querySelectorAll('[data-lo]').forEach(b=>b.onclick=()=>labAns(+b.dataset.lo===q.a));
+ const lh=$('#lhint');if(lh)lh.onclick=()=>{LH++;labCtl()}}
+function labAns(ok){const m=$('#lmsg');if(ok){const x=Math.max(1,[5,8,10,20,30][LD]-LH*3);addXP(x);m.className='msg good';m.textContent=`Correct. +${x} XP. Generating the next one…`;setTimeout(newLab,1100)}else{m.className='msg bad';m.textContent='Not quite. Try again or generate a hint.'}}
+
+// ---------- modal fx ----------
+let nextId=null;
+function celebrate(t,x,s){$('#mt').textContent=t;$('#mx').textContent=x;$('#ms').textContent=s;
+ const i=NODES.findIndex(n=>n.id===S.cur);nextId=NODES[i+1]&&unlocked(NODES[i+1].id)?NODES[i+1].id:null;
+ $('#mnext').style.display=nextId?'':'none';$('#modal').classList.add('on');$('#mnext').focus();burst()}
+function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=$('#fx'),r=cv.getBoundingClientRect();cv.width=r.width;cv.height=r.height;const g=cv.getContext('2d');
+ const P=Array.from({length:90},()=>({x:r.width/2,y:r.height*.3,vx:(Math.random()-.5)*9,vy:-Math.random()*8-2,c:pick(['#5fe0b6','#ff6b4a','#ffcf5c']),s:pick(['0','1','■'])}));let f=0;
+ (function step(){g.clearRect(0,0,cv.width,cv.height);g.font='14px IBM Plex Mono';P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.25;g.globalAlpha=Math.max(0,1-f/80);g.fillStyle=p.c;g.fillText(p.s,p.x,p.y)});if(++f<80)requestAnimationFrame(step);else g.clearRect(0,0,cv.width,cv.height)})()}
+$('#mclose').onclick=()=>{$('#modal').classList.remove('on');document.querySelector('.mapband').scrollIntoView({behavior:'smooth'})};
+$('#mnext').onclick=()=>{$('#modal').classList.remove('on');if(nextId)openNode(nextId)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
+let armed=false;$('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='Tap again to erase all progress';setTimeout(()=>{armed=false;$('#reset').textContent='Reset progress'},3000);return}
+ S={xp:0,done:{},tasks:{},hints:{},cur:'k1'};save();armed=false;$('#reset').textContent='Reset progress';hud();$('#skip').hidden=false;openNode('k1',false);toast('Progress reset')};
+
+const sk=$('#skip');sk.hidden=!!S.skip||!!S.done.m1;sk.onclick=()=>{S.skip=true;save();sk.hidden=true;openNode('m1')};
+hud();openNode(unlocked(S.cur)?S.cur:'k1',false);
+}
+</script>
+<script>
+{
+// Installable app: offline cache + install button
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let deferred=null;const ib=document.getElementById('install');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;ib.hidden=false});
+ib.addEventListener('click',async()=>{if(!deferred)return;ib.hidden=true;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null});
+addEventListener('appinstalled',()=>{ib.hidden=true});
+}
+</script>
+</body>
+</html>
